@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "@layerzerolabs/oapp-evm/contracts/oapp/OApp.sol";
+import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+
+/**
+ * @title TheFirstRiver
+ * @dev A simplified River-style protocol for chain-abstracted minting on Base.
+ */
+contract BaseRiver is OApp {
+    uint32 public constant BASE_EID = 30184; // LayerZero Endpoint ID for Base
+    
+    // Mapping to track "Energy" (Minted debt) across the river
+    mapping(address => uint256) public debtOnBase;
+
+    event FlowInitiated(address indexed user, uint256 amount);
+    event FlowReceived(address indexed user, uint256 amount);
+
+    constructor(address _endpoint, address _owner) OApp(_endpoint, _owner) {}
+
+    /**
+     * @notice Send a "Flow" from an L1 chain to Base to mint a stablecoin.
+     * This simulates the River Omni-CDP mechanism.
+     */
+    function initiateFlow(uint256 _amount) external payable {
+        bytes memory payload = abi.encode(msg.sender, _amount);
+        
+        // Sending the message across the "River" to Base
+        _lzSend
